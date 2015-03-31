@@ -1,8 +1,6 @@
 This tutorial will show how building a basic [todo](https://github.com/dryajov/todomvc-app-alicatejs) app in alicatejs. This is the same app used in the [todomvc.com](http://todomvc.com) example.
 
-<div>
-<img src="https://raw.githubusercontent.com/wiki/dryajov/alicatejs/todo1.png" alt="todo app" width="400">
-</div>
+<img src="https://raw.githubusercontent.com/wiki/dryajov/alicatejs/todo1.png" alt="todo app" width="300">
 
 ### Installing alicatejs
 To install alicatejs run `npm install --save alicatejs`, this will get and install the latest available version of alicatejs.
@@ -19,13 +17,23 @@ In general there are no constraints as to how your application is laid out, you 
 Currently alicatejs requires jquery (or other compatible dom manipulation libraries such as zeptos) and lodash/underscore (the isEqual method is used) loaded at runtime.
 
 ##### Build
-Alicatejs uses the commonjs module definition, and as such currently relies on [browserify](http://browserify.org/) to generate a runable bundle. It is possible that in the future other tools similar to browserify will be available, it should be possible to use those tools as long as they are compatible with browserify.
+Alicatejs uses the commonjs module definition, and as such currently relies on [browserify](http://browserify.org/) to generate a runable bundle. _Note, it's possible that in the future other tools similar to browserify will be available, it should be possible to use those tools as long as they are compatible with browserify._
 
 ### TodoMVC in alicatejs
 As stated above, I'll use the TodoMVC application as an example in this tutorial. The app is a typical todo list, and it should be possible to _add_, _remove_, _hide_, _mark as done_ individual items, as well as _mark as done_ and _clear_ completed items.
 
-The todo app has the following directory structure
+The app has the following directory structure:
 
+<img src="https://raw.githubusercontent.com/wiki/dryajov/alicatejs/dir-layout.png" alt="directory structure" width="230">
+
+The `js/` dir contains most of the application's files. The `app.js` is the main entry point, it is where the `AlicateApp` gets instantiated and the `TodoView` gets `mount()`ed. 
+
+The `todo-view` directory contains the main view and its corresponding components. Which are:
+
+ - `todo-view.js` - the main view assembles all of the other components that make up the app. For convenience, clarity and maintainability, the main view has been split into several files, those are `main-component.js` file and `footer-component.js`. 
+	 -   `main-component.js` - the main component of the app, this is where the list of todo items is declared, as well as its supporting components, such as the completed checkbox, and the remove item button, among others.
+	 - `footer-component.js` - the footer section of the app, such as the count of active items, the clear completed button, and the links to the items to display - _All_, _Active_, _Completed_
+ - `todo-view.html` - the markup fragment for the view
 
 #### `app.js`
 ```javascript
