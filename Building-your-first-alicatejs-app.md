@@ -9,10 +9,12 @@ An alicatejs app consists of an `AlicateApp` definition and one or more `View`s 
 ##### Directory structure
 In general there are no constraints as to how your application is laid out, you can use any directory structure that makes sense for your particular use case.
 
-##### Runtime requirements
+### Requirements
+
+##### Runtime
 Currently alicatejs requires to have jquery (or other compatible dom manipulation libraries such as zeptos) and lodash/underscore (the isEqual method is used) loaded at runtime.
 
-##### Build time requirements
+##### Build
 Alicatejs uses the commonjs module definition, and as such currently relies on [browserify](http://browserify.org/) to generate a runable bundle. It is possible that in the future other tools similar to browserify will be available, it should be possible to use those tools as long as they are compatible with browserify.
 
 ### TodoMVC in alicatejs
