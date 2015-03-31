@@ -4,7 +4,7 @@ This tutorial will show how building a basic [todo](https://github.com/dryajov/t
 To install alicatejs run `npm install --save alicatejs`, this will get and install the latest available version of alicatejs.
 
 ### Structure overview
-A common alicatejs app consists of an `AlicateApp` definition and one or more `View`s that implement the different visual parts of the application.
+An alicatejs app consists of an `AlicateApp` definition and one or more `View`s that implement the different visual parts of the application.
 
 ##### Directory structure
 In general there are no constraints as to how your application is laid out, you can use any directory structure that makes sense for your particular use case.
