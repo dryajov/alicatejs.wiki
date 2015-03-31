@@ -1,7 +1,5 @@
 This tutorial will show how building a basic [todo](https://github.com/dryajov/todomvc-app-alicatejs) app in alicatejs. This is the same app used in the [todomvc.com](http://todomvc.com) example.
 
-[](todo1.png)
-
 ### Installing alicatejs
 To install alicatejs run `npm install --save alicatejs`, this will get and install the latest available version of alicatejs.
 
@@ -90,7 +88,8 @@ In the example above, the `TodoView` view is `mount()`ed on the `index.html` loc
 ##### Alicatejs and markup fragments
 One of the core principles of alicatejs is the complete absence of logic from the markup. This is accomplished by attaching the desired behaviors to markup elements marked with the `data-aid` attribute.  When the framework encounters such an element, it looks it up in its component tree and associates the component with that element, from then on, it is possible to manipulate the state of the markup element from the code, in a consistent straight forward manner.
 
-Lets review the below markup fragment to figure out the different 
+![](todo1.png)
+
 ```
 <header class="header">
 	<h1>todos</h1>
