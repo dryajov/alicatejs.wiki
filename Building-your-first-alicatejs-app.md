@@ -83,8 +83,12 @@ app.mount('index.html', new TodoView()).start();
 
 In the example above, the `TodoView` view is `mount()`ed on the `index.html` location. The view gets rendered when that location is loaded by the browser.  The `start()` method causes the router to load the default location defined defined above, which triggers the rendering of the view. The `start()` method also takes an alternative location parameter, in which case that location will be loaded instead of the one defined by the `index` property.
 
-
 #### `todo-view.html`
+
+##### Alicatejs and markup fragments
+One of the core principles of alicatejs is the complete absence of logic from the markup. This is accomplished by attaching the desired behaviors to markup elements marked with the `data-aid` attribute.  When the framework encounters such an element, it looks it up in its component tree and associates the component with that element, from then on, it is possible to manipulate the state of the markup element from the code, in a consistent straight forward manner.
+
+Lets review the below markup fragment to figure out the different 
 ```
 <header class="header">
 	<h1>todos</h1>
