@@ -1,4 +1,3 @@
-## Building your first alicatejs app
 This tutorial will show how building a basic [todo](https://github.com/dryajov/todomvc-app-alicatejs) app in alicatejs. This is the same app used in the [todomvc.com](http://todomvc.com) example.
 
 ### Installing alicatejs
