@@ -1,5 +1,5 @@
 ## Building your first alicatejs app
-This tutorial will walk you through building a basic [todo](https://github.com/dryajov/todomvc-app-alicatejs) app. This is the same app used by the [todomvc.com](http://todomvc.com) website.
+This tutorial will show how building a basic [todo](https://github.com/dryajov/todomvc-app-alicatejs) app in alicatejs. This is the same app used in the [todomvc.com](http://todomvc.com) example.
 
 ### Installing alicatejs
 To install alicatejs run `npm install --save alicatejs`, this will get and install the latest available version of alicatejs.
@@ -61,16 +61,17 @@ The `AlicateApp` serves the purpose of providing core facilities to your applica
 This property accepts a css selector, that will be used to lookup the element on the page to attach to. Any valid css selector can be used, but keep in mind that if more than one element is matched only the first element will be attached the app.
 
 ###### `templateStore`
-This is a simple key value store, where the html fragments get store in. By convention, when the store is generated, it is put into its own file, with the key being the relative path where the fragment came from. The store takes the form of:
+This is a simple key value store, where html fragments are saved. The store takes the form of:
 
 ```
 var $templateStore = {};
 module.exports = $templateStore;
 $templateStore["app/scripts/hello-world/hello-world.html"]='<div data-aid="hello">[THIS WILL BE REPLACED]</div>';
 ```
+It is possible to define the store in the same file where your application is defined like the `app.js` in this case, however, it's usually better to put the templates definitions in its own file. It is also desirable to automate the process of defining and populating the template store using some task automation system such as grunt or gulp.
 
 ###### `index`
-Indicates the default location to serve when the app is `start()`ed.
+This property indicates the default location to serve when the app is `start()`ed.
 
 ##### Mounting `View`s
 In order to render a `View`, it has to be `mount()`ed first. Mounting a `View` associates it with a location.
@@ -79,4 +80,4 @@ In order to render a `View`, it has to be `mount()`ed first. Mounting a `View` a
 app.mount('index.html', new TodoView()).start();
 ```
 
-The snippet above mounts the `TodoView` on the `index.html` location. Finally, the `start()` method is called which triggers the rendering of the default location, which is `index.html` in this case.
+In the example above, the `TodoView` view is `mount()`ed on the `index.html` location. The view gets rendered when that location is loaded by the browser.  The `start()` method causes the router to load the default location defined defined above, which triggers the rendering of the view. The `start()` method also takes an alternative location parameter, in which case that location will be loaded instead of the one defined by the `index` property.
