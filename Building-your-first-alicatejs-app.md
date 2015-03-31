@@ -1,5 +1,9 @@
 This tutorial will show how building a basic [todo](https://github.com/dryajov/todomvc-app-alicatejs) app in alicatejs. This is the same app used in the [todomvc.com](http://todomvc.com) example.
 
+<div>
+<img src="https://raw.githubusercontent.com/wiki/dryajov/alicatejs/todo1.png" alt="todo app" width="400">
+</div>
+
 ### Installing alicatejs
 To install alicatejs run `npm install --save alicatejs`, this will get and install the latest available version of alicatejs.
 
@@ -20,8 +24,11 @@ Alicatejs uses the commonjs module definition, and as such currently relies on [
 ### TodoMVC in alicatejs
 As stated above, I'll use the TodoMVC application as an example in this tutorial. The app is a typical todo list, and it should be possible to _add_, _remove_, _hide_, _mark as done_ individual items, as well as _mark as done_ and _clear_ completed items.
 
+The todo app has the following directory structure
+
+
 #### `app.js`
-```
+```javascript
 (function (window) {
 	'use strict';
 
@@ -50,12 +57,12 @@ First, the alicatejs global namespase is imported in to the file with `var Alica
 
 The `AlicateApp` serves the purpose of providing core facilities to your applications, such as routing and `View` instantiation, as well as a way of specifying where the application should be rendered on the page.
 
-```
-	var app = new AlicateApp({
-		$selector: '.todoapp',
-		templateStore: templates,
-		index: 'index.html'
-	});
+```javascript
+var app = new AlicateApp({
+    $selector: '.todoapp',
+    templateStore: templates,
+    index: 'index.html'
+});
 ```
 
 ###### `$selector`
@@ -64,7 +71,7 @@ This property accepts a css selector, that will be used to lookup the element on
 ###### `templateStore`
 This is a simple key value store, where html fragments are saved. The store takes the form of:
 
-```
+```javascript
 var $templateStore = {};
 module.exports = $templateStore;
 $templateStore["app/scripts/hello-world/hello-world.html"]='<div data-aid="hello">[THIS WILL BE REPLACED]</div>';
@@ -77,7 +84,7 @@ This property indicates the default location to serve when the app is `start()`e
 ##### Mounting `View`s
 In order to render a `View`, it has to be `mount()`ed first. Mounting a `View` associates it with a location.
 
-```
+```javascript
 app.mount('index.html', new TodoView()).start();
 ```
 
@@ -86,11 +93,12 @@ In the example above, the `TodoView` view is `mount()`ed on the `index.html` loc
 #### `todo-view.html`
 
 ##### Alicatejs and markup fragments
-One of the core principles of alicatejs is the complete absence of logic from the markup. This is accomplished by attaching the desired behaviors to markup elements marked with the `data-aid` attribute.  When the framework encounters such an element, it looks it up in its component tree and associates the component with that element, from then on, it is possible to manipulate the state of the markup element from the code, in a consistent straight forward manner.
+One of the core principles of alicatejs is the complete absence of logic from the markup. This is accomplished by attaching the desired behaviors to markup elements marked with the `data-aid` attribute.  When the framework encounters such an element, it looks it up in its component tree and associates the component with that element, from then on, it is possible to manipulate the state of the markup element from the code.
 
-![](todo1.png)
+##### TodoMVC main view markup overview
+In order to be able to build 
 
-```
+```html
 <header class="header">
 	<h1>todos</h1>
 	<input class="new-todo" data-aid="new-todo" placeholder="What needs to be done?" autofocus>
@@ -134,7 +142,7 @@ One of the core principles of alicatejs is the complete absence of logic from th
 
 #### `todo-view.js`
 
-```
+```javascript
 (function () {
 	'use strict';
 
