@@ -18,7 +18,7 @@ Currently alicatejs requires jquery (or other compatible dom manipulation librar
 Alicatejs uses the commonjs module definition, and as such currently relies on [browserify](http://browserify.org/) to generate a runable bundle. It is possible that in the future other tools similar to browserify will be available, it should be possible to use those tools as long as they are compatible with browserify.
 
 ### TodoMVC in alicatejs
-As stated above, I'll use the TodoMVC application as an example in this tutorial. The app is a typical todo list, and it should be possible to add, remove, hide, mark as done individual items, as well as mark as done and clear completed items.
+As stated above, I'll use the TodoMVC application as an example in this tutorial. The app is a typical todo list, and it should be possible to _add_, _remove_, _hide_, _mark as done_ individual items, as well as _mark as done_ and _clear_ completed items.
 
 #### `app.js`
 ```
@@ -82,3 +82,113 @@ app.mount('index.html', new TodoView()).start();
 ```
 
 In the example above, the `TodoView` view is `mount()`ed on the `index.html` location. The view gets rendered when that location is loaded by the browser.  The `start()` method causes the router to load the default location defined defined above, which triggers the rendering of the view. The `start()` method also takes an alternative location parameter, in which case that location will be loaded instead of the one defined by the `index` property.
+
+
+#### `todo-view.html`
+```
+<header class="header">
+	<h1>todos</h1>
+	<input class="new-todo" data-aid="new-todo" placeholder="What needs to be done?" autofocus>
+</header>
+<!-- This section should be hidden by default and shown when there are todos -->
+<section class="main" data-aid="todos">
+	<input class="toggle-all" type="checkbox" data-aid="toggle-all">
+	<label for="toggle-all">Mark all as complete</label>
+	<ul class="todo-list">
+		<li data-aid="todo-list">
+			<div class="view">
+				<input class="toggle" type="checkbox" data-aid="todo-completed">
+				<label data-aid="todo-item">Buy a unicorn</label>
+				<button class="destroy" data-aid="todo-remove"></button>
+			</div>
+			<input class="edit" value="Rule the web" data-aid="todo-edit">
+		</li>
+	</ul>
+</section>
+<!-- This footer should hidden by default and shown when there are todos -->
+<footer class="footer" data-aid="footer">
+	<!-- This should be `0 items left` by default -->
+	<span class="todo-count"><strong><span data-aid="left">0</span></strong> <span data-aid="pluralize">item</span> left</span>
+	<!-- Remove this if you don't implement routing -->
+	<ul class="filters">
+		<li>
+			<a data-aid="all" href="#/">All</a>
+		</li>
+		<li>
+			<a data-aid="active" href="#/active">Active</a>
+		</li>
+		<li>
+			<a data-aid="completed" href="#/completed">Completed</a>
+		</li>
+	</ul>
+	<!-- Hidden if no completed items are left ↓ -->
+	<button data-aid="clear" class="clear-completed">Clear completed</button>
+</footer>
+
+```
+
+#### `todo-view.js`
+
+```
+(function () {
+	'use strict';
+
+	var Alicatejs = require('alicatejs');
+	var View = Alicatejs.View;
+	var Container = Alicatejs.Container;
+	var Input = Alicatejs.Input;
+	var Model = Alicatejs.Model;
+	var Repeater = Alicatejs.Repeater;
+	var Label = Alicatejs.Label;
+	var Button = Alicatejs.Button;
+	var Component = Alicatejs.Component;
+
+	var Main = require('./main-component');
+	var Footer = require('./footer-component');
+
+	var ENTER_KEY = 13;
+
+	var todoModel = new Model();
+	var todosModel = new Model({data: []});
+
+	var count = 0;
+	var todoItemsList = [];
+
+	var todos = (Main)(todosModel, todoItemsList);
+	var footer = (Footer)(todosModel, todoItemsList);
+
+	var todoInput = new Input({
+		id: 'new-todo',
+		model: todoModel
+	}).on('keyup', function (e) {
+			if (e.keyCode !== ENTER_KEY) {
+				return;
+			}
+
+			if (this.model.get() &&
+				this.model.get().length > 0) {
+				todoItemsList.push({
+					val: this.model.get(),
+					id: count++,
+					completed: false
+				});
+			}
+
+			todoModel.set("");
+			todosModel.set([]);
+			todosModel.set(todoItemsList);
+
+			todos.setVisible(true);
+			footer.setVisible(true);
+		});
+
+	module.exports = View.extend({
+		templateName: 'js/todo-view/todo-view.html',
+		children: [
+			todoInput,
+			todos,
+			footer
+		]
+	});
+})();
+```
