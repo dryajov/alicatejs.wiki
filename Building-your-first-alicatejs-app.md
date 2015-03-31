@@ -12,7 +12,7 @@ In general there are no constraints as to how your application is laid out, you 
 ### Requirements
 
 ##### Runtime
-Currently alicatejs requires to have jquery (or other compatible dom manipulation libraries such as zeptos) and lodash/underscore (the isEqual method is used) loaded at runtime.
+Currently alicatejs requires jquery (or other compatible dom manipulation libraries such as zeptos) and lodash/underscore (the isEqual method is used) loaded at runtime.
 
 ##### Build
 Alicatejs uses the commonjs module definition, and as such currently relies on [browserify](http://browserify.org/) to generate a runable bundle. It is possible that in the future other tools similar to browserify will be available, it should be possible to use those tools as long as they are compatible with browserify.
