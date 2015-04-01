@@ -28,7 +28,7 @@ The app has the following directory structure:
 
 The `js/` dir contains most of the application's files. The `app.js` is the main entry point, it is where the `AlicateApp` gets instantiated and the `TodoView` gets `mount()`ed. 
 
-The `todo-view` directory contains the main view and its corresponding components. Which are:
+The `todo-view` directory contains the main view and its corresponding components.
 
  - `todo-view.js` - the main view assembles all of the other components that make up the app. For convenience, clarity and maintainability, the main view has been split into several files, those are `main-component.js` file and `footer-component.js`. 
 	 -   `main-component.js` - the main component of the app, this is where the list of todo items is declared, as well as its supporting components, such as the completed checkbox, and the remove item button, among others.
