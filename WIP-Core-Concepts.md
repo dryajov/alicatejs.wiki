@@ -76,7 +76,7 @@ It is important to either provide an `index` location, or pass one to the `start
 
 #### Core Components
 
-Alicatejs provides a set of core components, that should be enough to implement complex UI interfaces. As mentioned above, the components are intentionally kept small and generic, to allow working with the widest possible range of markup elements without being concerned with their underlying differences. The components offered out of the box are:
+Alicatejs provides a set of core components, that should be enough to implement complex UI interfaces. As mentioned above, the components are intentionally kept small and generic to allow working with the widest possible range of markup elements, without being concerned with their underlying differences. The components offered out of the box are:
 
 ##### Label
 A label is used to print a text in a markup element that supports text output. Use the `text` property to set the contents to be displayed. In addition it supports simple text interpolation based on the info stored in the model:
