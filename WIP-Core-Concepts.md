@@ -145,7 +145,7 @@ Represents a drop-down markup element.
        }),
 ```
 #### View
-A `Container` that renders its associated markup fragment.  The `templateName` is the name of a template fragment that is used as the key to lookup its markup fragment in the `templateStore`. Views can contain `Component`s,  `Container`s as well as other `Views`.
+A `Container` that renders its associated markup fragment. The `templateName` property is the name of a template fragment that is used as the key to lookup its markup fragment in the `templateStore`. Views can contain `Component`s,  `Container`s as well as other `Views`.
 
 ```javascript
 View.extend({
