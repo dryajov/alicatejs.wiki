@@ -93,7 +93,7 @@ A label is used to print a text in a markup element that supports text output. U
 ```
 	    
 #####Button 
-This is an actionable component, that can be attached to an `<input>`, with type `checkbox`, `radio` and `submit`, and `<button>` markup elements. `Button` extends from `Label`, hence everything the described above regarding text output for the label, applies here to.
+This is an actionable component, that can be attached to an `<input>`, with type `checkbox`, `radio` and `submit`, and `<button>` markup elements. `Button` extends `Label`, hence everything described above regarding text output, applies here to.
 
 * `selected` used to indicate if the button is selected. Can be set when the component is instantiated, to indicate the button's selected state. 
 * `selectedClass` a css class applied to the element when the button's state is set to selected. 
