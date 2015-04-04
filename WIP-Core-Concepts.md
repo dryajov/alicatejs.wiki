@@ -15,7 +15,7 @@ Alicatejs is build around the concept of components as the main building block o
 #### Containers and Views
 Markup is hierarchical in nature, hence, a way of grouping `Component`s into a tree of objects is required; `Container`s serve that purpose. In general a `Container` would be used to hold one or more components that are to be grouped and controlled together. One of the things that is often done with `Container`s, is controlling visibility of a group of nested objects, setting the visibility on the `Container` propagates to its children, allowing to show/hide complex object trees.
 
-`View`s are a specialization of `Container`s, that hold a reference to an unparsed markup fragment, it also initiates the rendering of the object tree.
+`View`s are a specialization of `Container`s that hold a reference to an unparsed markup fragment, it also initiates the rendering of the object tree.
 
 #### Rendering Views
 In order to render a `View`, it has to be `mount()`ed. Mounting a `View` associates it with a location.
