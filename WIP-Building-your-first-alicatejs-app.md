@@ -8,9 +8,6 @@ To install alicatejs run `npm install --save alicatejs`, this will get and insta
 ##### Runtime
 Currently alicatejs requires jquery (or other compatible dom manipulation libraries such as zeptos) and lodash/underscore (the isEqual method is used) loaded at runtime.
 
-##### Build
-Alicatejs uses the commonjs module definition, and as such currently relies on [browserify](http://browserify.org/) to generate a runable bundle. _Note, it's possible that in the future other tools similar to browserify will be available, it should be possible to use those tools as long as they are compatible with browserify._
-
 ### TodoMVC in alicatejs
 As stated above, I'll use the TodoMVC application as an example in this tutorial. The app is a typical todo list, and it should be possible to _add_, _remove_, _hide_, _mark as done_ individual items, as well as _mark as done_ and _clear_ completed items.
 
@@ -30,7 +27,7 @@ The `todo-view` directory contains the main view and its corresponding component
 
  - `todo-view.js` - this view assembles the components that make up the app as well as defines the top text box to add new items. For clarity and maintainability, the todo view has been split into two files, those are `main-component.js` file and `footer-component.js`.
 	 -   `main-component.js` - the main section of the app, this is where the list of todo items is declared, as well as its supporting components, such as the completed checkbox, and the remove item button, among others.
-	 - `footer-component.js` - the footer section of the app, such as the count of active items, the clear completed button, and the filter buttons to display - _All_, _Active_ or _Completed_ items.
+	 - `footer-component.js` - the footer section of the app, such as the count of active items, the clear completed button, and the filter buttons to display _All_, _Active_ or _Completed_ items.
  - `todo-view.html` - the markup fragment for the view.
 
 Below is a more indetail overview of this files.
@@ -61,7 +58,7 @@ The `app.js` file define the entry point of the application. A few things are wo
 
 First, the alicatejs global namespase is imported in to the file with `var Alicatejs = require('alicatejs');`, this will bring in a code ref with all the alicatejs exports available on that code ref. Note, it is also possible to import individual alicatejs files, with the usual `require` syntax. Next, the main application view is imported with `var TodoView = require('./todo-view/todo-view');` its implementation will be discussed in detail in the next section, but its worth nothing that it holds most of the functionality and presentation logic of the application. Lastly, the app's template store is also imported with `var templates = require('./templates.js');`.
 
-#### `todo-view.html`
+#### **`todo-view.html`**
 
 ```html
 <header class="header">
@@ -102,11 +99,10 @@ First, the alicatejs global namespase is imported in to the file with `var Alica
 	<!-- Hidden if no completed items are left ↓ -->
 	<button data-aid="clear" class="clear-completed">Clear completed</button>
 </footer>
-
 ```
+This is the main markup fragment of the app. This file has three sections; _header_, _main_ and _footer_. The _header_ section defines the title and the main input box to add new todo items. The _main_ section displays the todo items as a list. The _footer_ displays the count of active todos, and allows you to filter the by state, display _all_, _completed_ and _active_ items, as well as clean the completed items. Each of the sections is mapped to a file, the _header_ section is in `todo-view.js`, _main_ is in `main-component.js` and _footer_ in`footer-component.js`. 
 
-#### `todo-view.js`
-
+#### **`todo-view.js`**
 ```javascript
 (function () {
 	'use strict';
@@ -170,3 +166,197 @@ First, the alicatejs global namespase is imported in to the file with `var Alica
 	});
 })();
 ```
+
+This is the main file that defines the `View` and pulls in the markup fragment. It defines an `Input` component  with the `new-todo` id, this id is bound to the `<input>` element in the _header_  section in the markup fragment above. When text is entered into the input field, the `todoModel` model is updated with the contents of the input. 
+
+When the user finishes entering a new todo item, we add the new item to the list of items below, to do that an event handler for the `keyup` event is defined. Inside the event handler body, we first check that the _enter_ key was pressed, if it was, then we add the contents of the input box to `todoItemsList`, then we set that as the contents of the `todosModel`, which triggers the redraw of the _main_ section.
+
+In order to understand some of the steps taken to update the models above, I want to talk about a few gotchas with javascript references and alicatejs models. When a model is about to be updated, the new contents are compared against the old using underscore's `isEqual` method. If the new and old values are the same, the model is not updated, consequently, none of its observers are notified, and essentially nothing happens. When you wrap a reference, such as an array reference, with a model, when the object pointed to by that reference is updated directly, as it is the case with the `todoItemsList`, then calling `set` on the model with `todoItemsList` will not trigger an update, since the two values are the same. In order to force the model to update, we reset its contents to an empty list, and immediately after that we set the `todoItemsList` on the model again, this triggers the update on all of the model's listeners, which forces the todo list to update with the new values.
+
+##### `todosModel`
+Alicatejs relies on observable models to propagate change across components. In the case of the todo app, the `todosModel` is manipulated by a few other components, mainly to trigger the todo items list to update with a new set of values. 
+
+##### `todoItemsList`
+This is the storage for the todo items. A todo item has the following structure:
+
+```javascript
+{
+	val: this.model.get(),
+	id: count++,
+	completed: false
+}
+```
+
+#### **`main-component.js`**
+
+```javascript
+module.exports = function (todosModel, todoItemsList) {
+	'use strict';
+
+	var Alicatejs = require('alicatejs');
+	var View = Alicatejs.View;
+	var Container = Alicatejs.Container;
+	var Input = Alicatejs.Input;
+	var Model = Alicatejs.Model;
+	var Repeater = Alicatejs.Repeater;
+	var Label = Alicatejs.Label;
+	var Button = Alicatejs.Button;
+	var Component = Alicatejs.Component;
+
+	var ENTER_KEY = 13;
+
+	var comletedAll = false;
+	var toggleAll = new Button({
+		id: 'toggle-all',
+		isVisible: function () {
+			return this.visible = todoItemsList.length > 0;
+		}
+	}).on('click', function () {
+			comletedAll = !comletedAll;
+			todosModel.set([]);
+			for (var i in todoItemsList) {
+				todoItemsList[i].completed = comletedAll;
+			}
+		});
+
+	var todosList = new Repeater({
+		id: 'todo-list',
+		model: todosModel,
+		onItemRender: function (item) {
+			var that = this;
+			var completed = item.getModelData().completed;
+			var itemModel = new Model({data: item.getModelData().val});
+			var isEdit = false;
+
+			var editItem = new Input({
+				id: 'todo-edit',
+				model: itemModel,
+				isVisible: function () {
+					return this.visible = isEdit;
+				}
+			}).on('keyup', function (e) {
+					if (e.keyCode !== ENTER_KEY) {
+						return;
+					}
+					editTodoItem(this);
+				})
+				.on('blur', function () {
+					editTodoItem(this);
+				});
+
+			function editTodoItem(elm) {
+				itemText.text = elm.getModelData();
+				item.getModelData().val = elm.getModelData();
+
+				item.$el.removeClass('editing');
+
+				isEdit = false;
+				elm.parent.render();
+			}
+
+			var completedToggle = new Button({
+				id: 'todo-completed',
+				selected: completed,
+				selectedClass: 'completed'
+			}).on('click', function () {
+					completed = !completed;
+					for (var i in todoItemsList) {
+						if (todoItemsList[i].id === item.getModelData().id) {
+							todoItemsList[i].completed = completed;
+							break;
+						}
+					}
+					item.getModelData().completed = completed;
+					this.toggle();
+
+					item.$el.toggleClass('completed',
+						completed);
+
+					todosModel.update();
+				});
+
+			item.add(completedToggle);
+
+			var itemText = new Label({
+				id: 'todo-item',
+				text: itemModel.get()
+			}).on('dblclick', function (e) {
+					this.setVisible(false);
+					isEdit = true;
+					item.$el.addClass('editing');
+					editItem.render();
+				});
+			item.add(itemText);
+
+			var removeTodoVisible = false;
+			item.on('mouseenter', function () {
+				removeTodoVisible = true;
+				removeTodo.render();
+			}).on('mouseexit', function () {
+				removeTodoVisible = false;
+				removeTodo.render();
+			});
+
+			var removeTodo = new Button({
+				id: 'todo-remove',
+				isVisible: function () {
+					return removeTodoVisible;
+				}
+			}).on('click', function (e) {
+					todosModel.set([]);
+					var i = todoItemsList.length;
+					while (i--) {
+						if (todoItemsList[i].id === item.getModelData().id) {
+							todoItemsList.splice(i, 1);
+							todosModel.set(todoItemsList);
+							break;
+						}
+					}
+					todos.render();
+				});
+
+			removeTodo.setVisible(false);
+			item.add(removeTodo);
+
+			item.add(editItem);
+
+			if (item.getModelData().completed) {
+				item.$el.toggleClass('completed',
+					true);
+			}
+		}
+	});
+
+	var todos = new Container({
+		id: 'todos',
+		children: [
+			todosList,
+			toggleAll
+		],
+		isVisible: function () {
+			return this.visible = todoItemsList.length > 0;
+		}
+	});
+
+	return todos;
+}
+```
+
+This file implements the todo list. It is composed of three main parts, the main section itself, marked with the `todo` and attached to a `Container`, the `toggle-all` checkbox, attached to a `Button` and the `todo-list` list, attached to a `Repeater`. Lets take a look at each of them separately; since the `todo-list` concentrates most of functionality, lets start there.
+
+##### `todosList`
+First, lets take at how the list should behave. Each row displays one todo item. On the left side of each row, there is a checkbox that allows the user to mark the item as done. Upon hovering over the item, a delete button pops up, allowing to remove the item from the list. When a row is double clicked, it should switch to edit mode, by displaying an input box, and allow the user to edit the contents of the item. Pressing the enter key, or leaving the edit box should save the contents and switch the row back to display mode. 
+
+Each of this operations is handled by a component added to the `Repeater` inside the `onItemRender` method. 
+
+######**`editItem`**
+The edit box displayed in edit mode.
+
+######**`completedToggle`**
+The mark-as-done checkbox.
+
+######**`itemText`**
+The todo item text that is shown in _display mode_.
+
+######**`removeTodo`**
+The button to remove the row from the list.
