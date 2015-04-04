@@ -76,26 +76,27 @@ It is important to either provide an `index` location, or pass one to the `start
 
 #### Core Components
 
-Alicatejs provides a set of core components, that should be enough to implement complex UI interfaces. As mentioned above, the components are intentionally kept small and generic, to allow working with the widest possible range of markup elements, without being concerned with their underlying differences. The components offered out of the box are:
+Alicatejs provides a set of core components, that should be enough to implement complex UI interfaces. As mentioned above, the components are intentionally kept small and generic, to allow working with the widest possible range of markup elements without being concerned with their underlying differences. The components offered out of the box are:
 
-* Label
-  * A label is used to print a text in a markup element that supports text output.
-    * Use the `text` property to set the text to be displayed. In addition it supports simple text interpolation based on the info stored in the model, eg:
-    ```javascript
-	    new Label({
-	    id: 'my-label',
-	    test: "Hello {firstName} {lastName}"
-	    model: new Model({data: {
-	        firstName: "John",
-	        lastName: "Doe"
-		    }})
-		});
-	```
+##### Label
+A label is used to print a text in a markup element that supports text output. Use the `text` property to set the contents to be displayed. In addition it supports simple text interpolation based on the info stored in the model:
+
+```javascript
+  new Label({
+  id: 'my-label',
+  test: "Hello {firstName} {lastName}"
+  model: new Model({data: {
+      firstName: "John",
+      lastName: "Doe"
+   }})
+});
+```
 	    
-* Button 
-	* This is an actionable component, that can be attached to `<input>` with type `checkbox`, `radio` and `submit`, and `<button>` markup elements. It inherits from `Label`, so everything described above for the `Label` element applies here to. 
-	* `selected` used to indicate if the button is selected. Can be set when the component is instantiated, to indicate the button's selected state.
-	* `selectedClass` a css class applied to the element when the button's state is set to selected. 
+#####Button 
+This is an actionable component, that can be attached to an `<input>`, with type `checkbox`, `radio` and `submit`, and `<button>` markup elements. `Button` extends from `Label`, hence everything the described above regarding text out for the label component, applies here to.
+
+* `selected` used to indicate if the button is selected. Can be set when the component is instantiated, to indicate the button's selected state. 
+* `selectedClass` a css class applied to the element when the button's state is set to selected. 
 ```javascript
 	var button = new Button({
 			id: 'my-button',
@@ -104,10 +105,11 @@ Alicatejs provides a set of core components, that should be enough to implement 
 			text: "Click me, im a button!"
 		});
 ```
-* Image 
-	* Wrapps an `<img>` markup element. Use the `src` to set the location of the image.
-* Input
-	* An input component is used to capture input from markup elements such as `<input>` with type `text` and `<textarea>`. This component will set its contents on an associated `Model`. The `input` event is used to trigger the data capture, so every time a change in the contents of the markup element is detected, the underlying model will be updated, and all registered observers of that model will be updated.
+##### Image 
+Wrapps an `<img>` markup element. Use the `src` to set the location of the image.
+
+##### Input
+An input component is used to capture input from markup elements such as `<input>` with type `text` and `<textarea>`. This component will set its contents on an associated `Model`. The `input` event is used to trigger the data capture, so every time a change in the contents of the markup element is detected, the underlying model will be updated, and all registered observers of that model will be updated.
 ```javascript
 	var inputModel = new Model();
 	var input = new Input({
@@ -115,8 +117,9 @@ Alicatejs provides a set of core components, that should be enough to implement 
 		model: inputModel
 	});
 ```
-* Repeater
-	* Iterates over a list of elements, and calls its `onItemRender` each time. This is used to generate a repeating sequence of components, such as a list of `<li>` items. It expects either a model that returns an array, or an array of items to iterate over. The `onItemRender` method is be called with a `Container` instance as its argument for each element of the array, with its model being the current element being iterated over. It is expected that any nested `Component`s are added to the passed in `Container` instance via the `add` method.
+
+##### Repeater
+Iterates over a list of elements, and calls its `onItemRender` each time. This is used to generate a repeating sequence of components, such as a list of `<li>` items. It expects either a model that returns an array, or an array of items to iterate over. The `onItemRender` method is be called with a `Container` instance as its argument for each element of the array, with its model being the current element being iterated over. It is expected that any nested `Component`s are added to the passed in `Container` instance via the `add` method.
 ```javascript
 new Repeater({
 		id: 'my-list',
@@ -129,8 +132,9 @@ new Repeater({
 		}
 	});
 ```
-* Select
-	* Represents 
+
+##### Select
+Represents a drop-down markup element. 
 ```javascript
    var dropdown = new Select({
        id: 'select',
@@ -140,7 +144,20 @@ new Repeater({
            selectedDropDownModel.set({val: event.target.value});
        }),
 ```
-* View
+#### View
+A `Container` that renders its associated markup fragment.  The `templateName` is the name of a template fragment that is used as the key to lookup its markup fragment in the `templateStore`. Views can contain `Component`s,  `Container`s as well as other `Views`.
+
+```javascript
+View.extend({
+  templateName: 'hello-world.html',
+  children: [
+      new Label({
+          id: 'hello',
+          text: 'Hello World from Alicate!!'
+      })
+  ]
+});
+```
 
 In addition to those, `Component` can be utilized to attach event handlers as well as control the visible and enabled states of a component.
 
