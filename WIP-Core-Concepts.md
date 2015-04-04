@@ -27,7 +27,7 @@ app.mount('index.html', new TodoView());
 In the example above, the `TodoView` view is `mount()`ed on the `index.html` location. The view gets rendered when that location is loaded by the browser.  
 
 #### Models
-Within the context of the framework, `Model`s encapsulate data that `Component`s consume. In general, a `Component` either consumes data from a `Model` or feeds data to a `Model`. For example, a `Label` would consume data from the `Model`, whereas an `Input` would feed data to a model.
+Within the context of the framework, `Model`s encapsulate data that `Component`s consume. In general, a `Component` either consumes data from a `Model` or feeds data to a `Model`. For example, a `Label` would consume data from a `Model`, whereas an `Input` would feed data to a `Model`.
 
 Models are _two-way-bound_, which means that when associated with any `Component`, a change to the model will trigger an update of the `Component`, and vice-versa, an update of the component such as an `Input`, will update the `Model`. As an example, it is possible, and common to share a `Model` with two or more `Components`, such as a `Label` and an `Input`, in which case, every time text is typed into the `Input`, it would automatically get displayed by the `Label`.
 
