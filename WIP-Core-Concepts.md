@@ -119,7 +119,7 @@ An input component is used to capture input from markup elements such as `<input
 ```
 
 ##### Repeater
-Iterates over a list of elements, and calls its `onItemRender` each time. This is used to generate a repeating sequence of components, such as a list of `<li>` items. It expects either a model that returns an array, or an array of items to iterate over. The `onItemRender` method is be called with a `Container` instance as its argument for each element of the array, with its model being the current element being iterated over. It is expected that any nested `Component`s are added to the passed in `Container` instance via the `add` method.
+Iterates over a list of elements and calls its `onItemRender` each time. This is used to generate a repeating sequence of components, such as a list of `<li>` items. It expects either a model that returns an array, or an array of items to iterate over. The `onItemRender` method is be called with a `Container` instance as its argument for each element of the array, with its model being the current element being iterated over. It is expected that any nested `Component`s are added to the passed in `Container` instance via the `add` method.
 ```javascript
 new Repeater({
 		id: 'my-list',
