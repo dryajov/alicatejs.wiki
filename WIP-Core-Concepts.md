@@ -68,7 +68,7 @@ It is possible to define the store in the same file where your application is de
 ###### `index`
 This property indicates the default location to serve when the app is `start()`ed.
 
-#### Running an AlicateApp
+##### Running an AlicateApp
 
 The method `start()` loads the _default_ location (set by the `index` property when the `AlicateApp` is created), which triggers the rendering of the `View` associated with that location. The `start()` method also takes an alternative location parameter, in which case that location will be loaded instead of the one defined by the `index` property.
 
