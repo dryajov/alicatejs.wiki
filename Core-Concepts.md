@@ -11,6 +11,8 @@ Some problems with templates are:
       your view logic ends up spilled all over the place, making it difficult to
       follow and maintain
 
+Below is an overview of some of the core concepts of the alicatejs framework.
+
 #### Markup fragments
 One of the core principles of alicatejs is the complete absence of logic from the markup. This is accomplished by attaching behaviors to markup elements marked with the `data-aid` attribute. When the framework encounters such an element, it looks it up in its component tree and associates the component with that element, from then on, it is possible to manipulate the state of the markup element from the code.
 
