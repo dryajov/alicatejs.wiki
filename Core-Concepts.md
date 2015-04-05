@@ -161,8 +161,8 @@ View.extend({
 
 In addition to those, `Component` can be utilized to attach event handlers as well as control the visible and enabled states of a component.
 
-#### Events handling
-Alicatejs exposes the DOM event sub-system and allows you to register for any DOM event with the `on` method. You should be able to use events in alicatejs as you would in _jquery_, or as if working directly with the _DOM_. Inside the event handler's body `this` is set to the component on which the event is registered, however, you still able to access the jquery wrapped DOM element through the `$el` property.
+#### Event handling
+Alicatejs exposes the DOM event sub-system and allows you to register for any DOM event with the `on` method. You should be able to use events in _alicatejs_ as you would in _jquery_; or as if working directly with the _DOM_. Inside the event handler's body `this` is set to the component instance on which the event is registered, however, you're still able to access the jquery wrapped DOM element through the `$el` property.
 
 ```javascript
 var comp = new Component({
