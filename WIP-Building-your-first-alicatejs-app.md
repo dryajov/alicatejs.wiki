@@ -345,12 +345,12 @@ module.exports = function (todosModel, todoItemsList) {
 This file implements the todo list. It is composed of three main parts, the main section itself, marked with the `todo` and attached to a `Container`, the `toggle-all` checkbox, attached to a `Button` and the `todo-list` list, attached to a `Repeater`. Lets take a look at each of them separately; since the `todo-list` concentrates most of functionality, lets start there.
 
 ##### `todosList`
-First, lets take at how the list should behave. Each row displays one todo item. On the left side of each row, there is a checkbox that allows the user to mark the item as done. Upon hovering over the item, a delete button pops up, allowing to remove the item from the list. When a row is double clicked, it should switch to edit mode, by displaying an input box, and allow the user to edit the contents of the item. Pressing the enter key, or leaving the edit box should save the contents and switch the row back to display mode. 
+First, lets define how the list should behave. Each row displays one todo item. On the left side of each row, there is a checkbox that allows the user to mark the item as done. Upon hovering over the item, a delete button pops up, allowing to remove the item from the list. When a row is double clicked, it should switch to edit mode and display an input box to allow the user to edit the contents of the item. Pressing the enter key, or leaving the edit box should save the contents and switch the row back to display mode. 
 
 Each of this operations is handled by a component added to the `Repeater` inside the `onItemRender` method. 
 
 ######**`editItem`**
-The edit box displayed in edit mode.
+The edit box displayed in _edit mode_. 
 
 ######**`completedToggle`**
 The mark-as-done checkbox.
