@@ -203,6 +203,8 @@ module.exports = function (todosModel, todoItemsList) {
 	var Button = Alicatejs.Button;
 	var Component = Alicatejs.Component;
 
+	var utils = require('./utils');
+
 	var ENTER_KEY = 13;
 
 	var comletedAll = false;
@@ -218,14 +220,6 @@ module.exports = function (todosModel, todoItemsList) {
 				todoItemsList[i].completed = comletedAll;
 			}
 		});
-
-	function findItemById(id) {
-		for (var i in todoItemsList) {
-			if (todoItemsList[i].id === id) {
-				return todoItemsList[i];
-			}
-		}
-	}
 
 	var todosList = new Repeater({
 		id: 'todo-list',
@@ -251,7 +245,8 @@ module.exports = function (todosModel, todoItemsList) {
 			function editTodoItem(elm) {
 				itemText.text = elm.getModelData();
 				item.getModelData().val = elm.getModelData();
-				findItemById(item.getModelData().id).val = elm.getModelData();
+				utils.findItemById(item.getModelData().id,
+					todoItemsList).val = elm.getModelData();
 				item.$el.removeClass('editing');
 				elm.parent.render();
 			}
@@ -263,7 +258,8 @@ module.exports = function (todosModel, todoItemsList) {
 			}).on('click', function () {
 					completed = !completed;
 					item.getModelData().completed = completed;
-					findItemById(item.getModelData().id).completed = completed;
+					utils.findItemById(item.getModelData().id,
+						todoItemsList).completed = completed;
 					this.toggle();
 					item.$el.toggleClass('completed', completed);
 					todosModel.update();
@@ -334,9 +330,9 @@ module.exports = function (todosModel, todoItemsList) {
 }
 ```
 
-This file implements the todo list. It is composed of three main parts, the main section itself, marked with the `todo` and attached to a `Container`, the `toggle-all` checkbox, attached to a `Button` and the `todo-list` list, attached to a `Repeater`. Lets take a look at each of them separately; since the `todo-list` concentrates most of functionality, lets start there.
+This file implements the todo list. It is composed of three main parts, the main section itself, marked with the `todo` id and attached to a `Container`, the `toggle-all` checkbox, attached to a `Button` and the `todo-list` list, attached to a `Repeater`. Lets take a look at each of them separately; since the `todo-list` concentrates most of functionality, lets start there.
 
-##### `todosList`
+##### **`todosList`**
 First, lets define how the list should behave. Each row displays one todo item. On the left side of each row, there is a checkbox that allows the user to mark the item as done. Upon hovering over the item, a button pops up allowing to remove the item from the list. When a row is double clicked, it should switch to edit mode and display an input box to allow the user to edit the contents of the item. Pressing the enter key, or leaving the edit box should save the contents and switch the row back to display mode. 
 
 Each of this operations is handled by a component added to the `Repeater` inside the `onItemRender` method. 
@@ -351,4 +347,118 @@ This marks the element as done. It is set to `selected` based on the value of th
 The todo item text that is shown in _display mode_. This is the label that displays the value of the todo item. The logic to switch to _edit mode_ is implemented in the `dblclick` event handler. First, the `Label` is hidden by calling `setVisible(false)`, next the `editItem` is set to visible by calling its `setVisible`, lastly the `editing` class is added to the row by directly manipulating the dom object.
 
 ######**`removeTodo`**
-The button to remove the row from the list. First the list is cleared with `todosModel.set([]);` next, the item to remove is looked up and deleted from the `todoItemsList`, finally the model is updated with the new values with `todosModel.set(todoItemsList);`. Lastly, the `todos` container is re-rendered, this causes the visible and enabled states to be readjusted based on the values returned by the `isVisible` method, in this case it will show/hide the `toggle-all` elemente.
+The button to remove the row from the list. First the list is cleared with `todosModel.set([]);` next, the item to remove is looked up and deleted from the `todoItemsList`. Finally the model is updated with the new values with `todosModel.set(todoItemsList);`. Lastly, the `todos` container is re-rendered, this causes the visible and enabled states to be readjusted based on the values returned by the `isVisible` method, in this case it will show/hide the `toggle-all` element.
+
+#####**`toggleAll`**
+Clears or sets the completed checkbox for all the elements in the list. 
+
+#####**`todos`**
+This is the main container for this section. It groups the other two components, `toggleAll` and `todosList`. This `Container` is mainly used to control visibility of its children so that it is easy to show/hide the list and the toggle all checkbox, depending on the current state of the view.
+
+
+#### **`footer-component.js`**
+
+```
+module.exports = function (todosModel, todoItemsList, displayFilter) {
+	'use strict';
+
+	var Alicatejs = require('alicatejs');
+	var Container = Alicatejs.Container;
+	var Model = Alicatejs.Model;
+	var Label = Alicatejs.Label;
+	var Component = Alicatejs.Component;
+
+	var utils = require('./utils');
+	var constants = require('./constants');
+
+	function setActiveClass(active) {
+		for (var i in footer.children) {
+			footer.children[i].$el.removeClass('selected',
+				true);
+		}
+
+		active.$el.addClass('selected');
+	}
+
+	var all = new Component({
+		id: 'all'
+	}).on('click', function () {
+			todosModel.set(todoItemsList);
+			setActiveClass(this);
+			displayFilter.filter = constants.SHOW_ALL;
+		});
+
+	var active = new Component({
+		id: 'active'
+	}).on('click', function () {
+			todosModel.set(utils.getByState(todoItemsList, false));
+			setActiveClass(this);
+			displayFilter.filter = constants.SHOW_ACTIVE;
+		});
+
+	var completed = new Component({
+		id: 'completed'
+	}).on('click', function () {
+			todosModel.set(utils.getByState(todoItemsList));
+			setActiveClass(this);
+			displayFilter.filter = constants.SHOW_COMPLETED;
+		});
+
+	var clear = new Component({
+		id: 'clear',
+		isVisible: function () {
+			return utils.countItems(todoItemsList, true) > 0;
+		}
+	}).on('click', function () {
+			todosModel.set([]);
+			var len = todoItemsList.length;
+			while (len--) {
+				if (todoItemsList[len].completed === true) {
+					todoItemsList.splice(len, 1);
+				}
+			}
+
+			todosModel.set(utils.getItemsToDisplay(todoItemsList, displayFilter.filter));
+			footer.render();
+		});
+
+	var remaining = new Label({
+		id: 'left',
+		model: new Model({data: {count: 0}}),
+		text: "{count}",
+		onPreRender: function () {
+			this.model.data.count = utils.countItems(todoItemsList);
+		}
+	});
+
+	var pluralize = new Label({
+		id: 'pluralize',
+		model: new Model(),
+		onPreRender: function () {
+			var active = utils.countItems(todoItemsList);
+			this.model.data = active < 1 || active > 1 ? 'items' : 'item';
+		}
+	});
+
+	var footer = new Container({
+		id: 'footer',
+		isVisible: function () {
+			return this.visible = todoItemsList.length > 0;
+		},
+		children: [
+			all,
+			active,
+			completed,
+			clear,
+			remaining,
+			pluralize
+		]
+	});
+
+	todosModel.subscribe(function () {
+		footer.render();
+	});
+
+	return footer;
+}
+```
