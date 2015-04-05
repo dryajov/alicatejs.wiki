@@ -4,8 +4,6 @@ This tutorial will show how to build a basic [todo](https://github.com/dryajov/t
 To install alicatejs run `npm install --save alicatejs`, this will get and install the latest available version of alicatejs.
 
 ### Requirements
-
-##### Runtime
 Currently alicatejs requires jquery (or other compatible dom manipulation libraries such as zeptos) and lodash/underscore (the isEqual method is used) loaded at runtime.
 
 ### TodoMVC in alicatejs
