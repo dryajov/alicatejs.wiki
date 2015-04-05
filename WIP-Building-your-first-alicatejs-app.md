@@ -119,8 +119,10 @@ This is the main markup fragment of the app. This file has three sections; _head
 
 	var Main = require('./main-component');
 	var Footer = require('./footer-component');
+	var utils = require('./utils');
+	var constants = require('./constants');
 
-	var ENTER_KEY = 13;
+	var displayFilter = {filter: constants.SHOW_ALL};
 
 	var todoModel = new Model();
 	var todosModel = new Model({data: []});
@@ -128,14 +130,14 @@ This is the main markup fragment of the app. This file has three sections; _head
 	var count = 0;
 	var todoItemsList = [];
 
-	var todos = (Main)(todosModel, todoItemsList);
-	var footer = (Footer)(todosModel, todoItemsList);
+	var todos = (Main)(todosModel, todoItemsList, displayFilter);
+	var footer = (Footer)(todosModel, todoItemsList, displayFilter);
 
 	var todoInput = new Input({
 		id: 'new-todo',
 		model: todoModel
 	}).on('keyup', function (e) {
-			if (e.keyCode !== ENTER_KEY) {
+			if (e.keyCode !== constants.ENTER_KEY) {
 				return;
 			}
 
@@ -150,7 +152,7 @@ This is the main markup fragment of the app. This file has three sections; _head
 
 			todoModel.set("");
 			todosModel.set([]);
-			todosModel.set(todoItemsList);
+			todosModel.set(utils.getItemsToDisplay(todoItemsList, displayFilter.filter));
 
 			todos.setVisible(true);
 			footer.setVisible(true);
@@ -190,7 +192,7 @@ This is the storage for the todo items. A todo item has the following structure:
 #### **`main-component.js`**
 
 ```javascript
-module.exports = function (todosModel, todoItemsList) {
+module.exports = function (todosModel, todoItemsList, displayFilter) {
 	'use strict';
 
 	var Alicatejs = require('alicatejs');
@@ -204,8 +206,7 @@ module.exports = function (todosModel, todoItemsList) {
 	var Component = Alicatejs.Component;
 
 	var utils = require('./utils');
-
-	var ENTER_KEY = 13;
+	var constants = require('./constants');
 
 	var comletedAll = false;
 	var toggleAll = new Button({
@@ -217,8 +218,12 @@ module.exports = function (todosModel, todoItemsList) {
 			comletedAll = !comletedAll;
 			todosModel.set([]);
 			for (var i in todoItemsList) {
-				todoItemsList[i].completed = comletedAll;
+				if (todoItemsList[i].completed !== comletedAll) {
+					todoItemsList[i].completed = comletedAll;
+				}
 			}
+
+			todosModel.set(utils.getItemsToDisplay(todoItemsList, displayFilter.filter));
 		});
 
 	var todosList = new Repeater({
@@ -233,7 +238,7 @@ module.exports = function (todosModel, todoItemsList) {
 				id: 'todo-edit',
 				model: itemModel
 			}).on('keyup', function (e) {
-					if (e.keyCode !== ENTER_KEY) {
+					if (e.keyCode !== constants.ENTER_KEY) {
 						return;
 					}
 					editTodoItem(this);
@@ -263,6 +268,7 @@ module.exports = function (todosModel, todoItemsList) {
 					this.toggle();
 					item.$el.toggleClass('completed', completed);
 					todosModel.update();
+					todosModel.set(utils.getItemsToDisplay(todoItemsList, displayFilter.filter));
 				});
 
 			item.add(completedToggle);
@@ -297,11 +303,10 @@ module.exports = function (todosModel, todoItemsList) {
 					while (i--) {
 						if (todoItemsList[i].id === item.getModelData().id) {
 							todoItemsList.splice(i, 1);
-							todosModel.set(todoItemsList);
+							todosModel.set(utils.getItemsToDisplay(todoItemsList, displayFilter));
 							break;
 						}
 					}
-					todos.render();
 				});
 
 			removeTodo.setVisible(false);
@@ -324,6 +329,10 @@ module.exports = function (todosModel, todoItemsList) {
 		isVisible: function () {
 			return this.visible = todoItemsList.length > 0;
 		}
+	});
+
+	todosModel.subscribe(function () {
+		todos.render();
 	});
 
 	return todos;
@@ -358,7 +367,7 @@ This is the main container for this section. It groups the other two components,
 
 #### **`footer-component.js`**
 
-```
+```javascript
 module.exports = function (todosModel, todoItemsList, displayFilter) {
 	'use strict';
 
@@ -418,16 +427,16 @@ module.exports = function (todosModel, todoItemsList, displayFilter) {
 				}
 			}
 
-			todosModel.set(utils.getItemsToDisplay(todoItemsList, displayFilter.filter));
+			todosModel.set(utils.getItemsToDisplay(todoItemsList,
+				displayFilter.filter));
 			footer.render();
 		});
 
 	var remaining = new Label({
 		id: 'left',
-		model: new Model({data: {count: 0}}),
-		text: "{count}",
+		model: new Model({data: 0}),
 		onPreRender: function () {
-			this.model.data.count = utils.countItems(todoItemsList);
+			this.model.data = utils.countItems(todoItemsList, false);
 		}
 	});
 
@@ -462,3 +471,19 @@ module.exports = function (todosModel, todoItemsList, displayFilter) {
 	return footer;
 }
 ```
+
+This file implements the footer section. This section implements the filtering of the todo list; it allows the user to display items by _All_, _Active_ and _Completed_; as well as display the count of active items; and allows to clear completed items.
+
+###### **`all`**, **`active`** and  **`completed`**
+These three components are very similar in their implementation so I'm going to give a general overview of how they are implemented.  Since we're not interested in manipulating the underlying markup elements beyond the visibility and capturing the `click` events we use the raw `Component` class. In the body of the `click` event, the `todosModel` is reset to the desired view (the helper function `utils.getByState` returns items by their current state, _completed_ or _active_), then the `active` css class is attached to the component to indicate its selected state (the helper function `setActiveClass` takes care of that), lastly the display filter is adjusted to the currently selected filter by setting the `displayFilter.filter` variable.
+
+###### **`remaining`** and **`pluralize`**
+These two components take care of displaying the count of active todo items. The `remaining` component displays the count, while `pluralize` switches between the _imem_ and _items_ words. One thing to note about this two components is the use of the `onPreRender` hook. This hook is triggered right before rendering the component, it is useful in cases when you want to manipulate the component right before it is rendered. In this case, the count is adjusted in the `remaining` component, while the word _item_ or _items_ is alternated depending on the current count of active items for the `pluralize` component.
+
+######**`clear`**
+This component removes the items marked as completed from the todo items list. It is very similar in nature to other components in this tutorial, but a few things are still worth noting here. First, it is implemented as a raw component class - since we're not interested in manipulating the markup beyond the components visibility and event handling. In the `click` event handler body, we first reset the `todosModel.set([]);` model to an empty list to force it to update. Then `todoItemsList` is iterated and items are removed from it with the use of the `slice` method, after all completed items have been removed, we set the `todosModel` model to the display the items based on the current filter with the use of `utils.getItemsToDisplay(todoItemsList, displayFilter.filter)` helper function. Lastly, we trigger the `footer` container to re-render, which will re-render all its children, which will adjust the footer to display the correct counts, and hide the `clear` component ,since it should only be shown if there are completed items. 
+
+###### **`footer`**
+The `footer` is the `Container` for this sections, and again it is used mainly as a grouping mechanism to re-render and adjust the visibility state of its children.
+
+This concludes the tutorial. For more documentation please refer to the alicatejs [wiki](https://github.com/dryajov/alicatejs/wiki). I strongly encourage you to read the [core concepts](https://github.com/dryajov/alicatejs/wiki/Core-Concepts) document, for a more in depth overview of some of alicatejs features.
