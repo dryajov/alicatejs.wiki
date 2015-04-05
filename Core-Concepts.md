@@ -1,3 +1,24 @@
+### Motivation
+With the advent of new and evermore complex javascript frameworks, we've seen an explosion of templating engines. I believe
+that templates are a simplistic solution to a complex problem, and it introduces more problems that it solves.
+
+Some problems with templates are:
+
+- Foreign syntax.
+    - Doesn't integrate well with existing target language and as such is not easily debuggable
+- It's the wrong level of abstraction.
+    - With some templates featuring a complete set of branching statements,
+      your view logic ends up spilled all over the place, making it difficult to
+      follow and maintain
+
+### How does alicatejs solve this problems?
+
+With alicatejs, all the logic from the template is gone. This is accomplished by attaching behaviors to HTML elements
+and controlling the rendering of the elements from the code. This is in turn accomplished by marking some of the desired elements with
+the `data-aid` attribute that the framework picks up and makes available in the code as alicatejs components. The components are sufficiently
+abstract as to be able to attach to a range of similar HTML elements, and at the same time sufficiently concrete as to
+not to allow creating invalid markup.
+
 #### Markup fragments
 One of the core principles of alicatejs is the complete absence of logic from the markup. This is accomplished by attaching behaviors to markup elements marked with the `data-aid` attribute. When the framework encounters such an element, it looks it up in its component tree and associates the component with that element, from then on, it is possible to manipulate the state of the markup element from the code.
 
