@@ -20,7 +20,7 @@ One of the core principles of alicatejs is the complete absence of logic from th
 
 The div in the above example will be populated with some data provided by a component that has been bound to it.
 
-There is nothing more to markup fragments that this, essentially the `data-aid` atribute is the only indication that alicatejs is in any way manipulating the markup.
+There is nothing more to markup fragments that this, essentially the `data-aid` attribute is the only indication that alicatejs is in any way manipulating the markup.
 
 #### Components
 Alicatejs is build around the concept of components as the main building block of the framework. Components are a way of abstracting the complexities of the underlying markup. There are a range of component that map somewhat to dom elements, however, the components are intentionally kept generic so that it is possible to interact with a range of similar markup elements without having to worry about their differences. For example, a `Label` is used to render text, and can do so by attaching to a `<p>`, `<div>`, `<span>` or any other element that is capable of displaying text.
