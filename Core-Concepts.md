@@ -183,7 +183,7 @@ Alicatejs exposes the DOM event sub-system and allows you to register for any DO
 var comp = new Component({
    id: 'my-component',
    $el: $('<div>')
-}).on('click', function(){
-   this.$el.text('I've been clicket!');
+}).on('click', function() {
+   this.$el.text('I've been clicked!');
 });
 ```
