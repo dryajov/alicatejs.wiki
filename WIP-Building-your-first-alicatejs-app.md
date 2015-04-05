@@ -169,9 +169,9 @@ This is the main markup fragment of the app. This file has three sections; _head
 
 This is the main file that defines the `View` and pulls in the markup fragment. It defines an `Input` component  with the `new-todo` id, this id is bound to the `<input>` element in the _header_  section in the markup fragment above. When text is entered into the input field, the `todoModel` model is updated with the contents of the input. 
 
-When the user finishes entering a new todo item, we add the new item to the list of items below, to do that an event handler for the `keyup` event is defined. Inside the event handler body, we first check that the _enter_ key was pressed, if it was, then we add the contents of the input box to `todoItemsList`, then we set that as the contents of the `todosModel`, which triggers the redraw of the _main_ section.
+When the user finishes entering a new item, we add it to the list on the enter key press, with the `keyup` event handler. Inside the event handler body we first check that the _enter_ key was pressed, if it was, then we add the contents of the input box to `todoItemsList`, then we set that as the contents of the `todosModel`, which triggers the redraw of the _main_ section.
 
-In order to understand some of the steps taken to update the models above, I want to talk about a few gotchas with javascript references and alicatejs models. When a model is about to be updated, the new contents are compared against the old using underscore's `isEqual` method. If the new and old values are the same, the model is not updated, consequently, none of its observers are notified, and essentially nothing happens. When you wrap a reference, such as an array reference, with a model, when the object pointed to by that reference is updated directly, as it is the case with the `todoItemsList`, then calling `set` on the model with `todoItemsList` will not trigger an update, since the two values are the same. In order to force the model to update, we reset its contents to an empty list, and immediately after that we set the `todoItemsList` on the model again, this triggers the update on all of the model's listeners, which forces the todo list to update with the new values.
+In order to understand some of the steps taken to update the models above, I want to talk about a few gotchas with javascript references and alicatejs models. When a model is about to be updated, the new contents are compared against the old using underscore's `isEqual` method. If the new and old values are the same, the model is not updated, consequently, none of its observers are notified, and essentially nothing happens. When you wrap a reference, such as an array reference, with a model, when the object pointed to by that reference is updated directly, as it is the case with the `todoItemsList`, then calling `set` on the model with `todoItemsList` will not trigger an update, since the two values are the same. In order to force the model to update, we reset its contents to an empty list, and immediately after that we set the `todoItemsList` on the model again, this triggers the update on all of the model's listeners, which forces the todo list to update with the new values. As an alternative, calling `update` directly on the model, will trigger the update on the model explicitly, keep in mind that you would have to pass the `new` and `old` values explicitly as well.
 
 ##### `todosModel`
 Alicatejs relies on observable models to propagate change across components. In the case of the todo app, the `todosModel` is manipulated by a few other components, mainly to trigger the todo items list to update with a new set of values. 
@@ -219,6 +219,14 @@ module.exports = function (todosModel, todoItemsList) {
 			}
 		});
 
+	function findItemById(id) {
+		for (var i in todoItemsList) {
+			if (todoItemsList[i].id === id) {
+				return todoItemsList[i];
+			}
+		}
+	}
+
 	var todosList = new Repeater({
 		id: 'todo-list',
 		model: todosModel,
@@ -226,14 +234,10 @@ module.exports = function (todosModel, todoItemsList) {
 			var that = this;
 			var completed = item.getModelData().completed;
 			var itemModel = new Model({data: item.getModelData().val});
-			var isEdit = false;
 
 			var editItem = new Input({
 				id: 'todo-edit',
-				model: itemModel,
-				isVisible: function () {
-					return this.visible = isEdit;
-				}
+				model: itemModel
 			}).on('keyup', function (e) {
 					if (e.keyCode !== ENTER_KEY) {
 						return;
@@ -247,10 +251,8 @@ module.exports = function (todosModel, todoItemsList) {
 			function editTodoItem(elm) {
 				itemText.text = elm.getModelData();
 				item.getModelData().val = elm.getModelData();
-
+				findItemById(item.getModelData().id).val = elm.getModelData();
 				item.$el.removeClass('editing');
-
-				isEdit = false;
 				elm.parent.render();
 			}
 
@@ -260,18 +262,10 @@ module.exports = function (todosModel, todoItemsList) {
 				selectedClass: 'completed'
 			}).on('click', function () {
 					completed = !completed;
-					for (var i in todoItemsList) {
-						if (todoItemsList[i].id === item.getModelData().id) {
-							todoItemsList[i].completed = completed;
-							break;
-						}
-					}
 					item.getModelData().completed = completed;
+					findItemById(item.getModelData().id).completed = completed;
 					this.toggle();
-
-					item.$el.toggleClass('completed',
-						completed);
-
+					item.$el.toggleClass('completed', completed);
 					todosModel.update();
 				});
 
@@ -282,9 +276,8 @@ module.exports = function (todosModel, todoItemsList) {
 				text: itemModel.get()
 			}).on('dblclick', function (e) {
 					this.setVisible(false);
-					isEdit = true;
+					editItem.setVisible(true);
 					item.$el.addClass('editing');
-					editItem.render();
 				});
 			item.add(itemText);
 
@@ -317,7 +310,6 @@ module.exports = function (todosModel, todoItemsList) {
 
 			removeTodo.setVisible(false);
 			item.add(removeTodo);
-
 			item.add(editItem);
 
 			if (item.getModelData().completed) {
@@ -350,13 +342,13 @@ First, lets define how the list should behave. Each row displays one todo item. 
 Each of this operations is handled by a component added to the `Repeater` inside the `onItemRender` method. 
 
 ######**`editItem`**
-The edit box displayed in _edit mode_. 
+The edit box displayed in _edit mode_.  The component also registers two event handlers, `keyup` to capture the enter key press and `blur` event, to capture focus loss. Insite the event handler's bodies, the `editTodoItem` function is called, that records and stores the change to the item.
 
 ######**`completedToggle`**
-The mark-as-done checkbox.
+This marks the element as done. It is set to `selected` based on the value of the `completed` flag,  the checkbox will be either selected or not depending on the state of the flag. The component registers the `click` event, where the logic to mark/unmark an item is implemented, It also adds the `completed` css class to the row item, by directly accessing the _jquery_ wrapped dom element. Finally it calls the `update` method on the `todosModel` model, which will call the registered observers - in this case it will cause the footer to re-render.
 
 ######**`itemText`**
-The todo item text that is shown in _display mode_.
+The todo item text that is shown in _display mode_. This is the label that displays the value of the todo item. The logic to switch to _edit mode_ is implemented in the `dblclick` event handler. First, the `Label` is hidden by calling `setVisible(false)`, next the `editItem` is set to visible by calling its `setVisible`, lastly the `editing` class is added to the row by directly manipulating the dom object.
 
 ######**`removeTodo`**
-The button to remove the row from the list.
+The button to remove the row from the list. First the list is cleared with `todosModel.set([]);` next, the item to remove is looked up and deleted from the `todoItemsList`, finally the model is updated with the new values with `todosModel.set(todoItemsList);`. Lastly, the `todos` container is re-rendered, this causes the visible and enabled states to be readjusted based on the values returned by the `isVisible` method, in this case it will show/hide the `toggle-all` elemente.
