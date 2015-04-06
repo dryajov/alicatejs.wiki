@@ -19,7 +19,7 @@ The TodoMVC app has the following directory structure:
 
 <img src="https://raw.githubusercontent.com/wiki/dryajov/alicatejs/dir-layout.png" alt="directory structure" width="230">
 
-The `js/` dir contains most of the application's files. The `app.js` is the main entry point, it is where the `AlicateApp` gets instantiated and the `TodoView` gets `mount()`ed.
+The `js/` dir contains most of the application files. The `app.js` is the main entry point, it is where the `AlicateApp` gets instantiated and the `TodoView` gets `mount()`ed.
 
 The `todo-view` directory contains the main view and its corresponding components.
 
