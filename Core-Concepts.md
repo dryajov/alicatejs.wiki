@@ -184,6 +184,6 @@ var comp = new Component({
    id: 'my-component',
    $el: $('<div>')
 }).on('click', function() {
-   this.$el.text('I've been clicked!');
+   this.$el.text('I\'ve been clicked!');
 });
 ```
